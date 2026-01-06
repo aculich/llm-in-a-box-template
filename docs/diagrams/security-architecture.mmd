@@ -1,0 +1,63 @@
+flowchart TB
+    subgraph Secrets["Secret Management"]
+        SecretFiles[Secret Files<br/>.env, API Keys]
+        AgeKeys[Age Public Keys<br/>public-age-keys.txt]
+        SOPS[SOPS Encryption<br/>sops --encrypt]
+        EncryptedSecrets[Encrypted Secrets<br/>.env.enc, *.enc]
+    end
+
+    subgraph Access["Access Control"]
+        SSO[SSO Integration<br/>Keycloak/CILogon]
+        APIKeys[API Key Management<br/>LiteLLM UI]
+        RateLimiting[Rate Limiting<br/>& Budgets]
+        ModelRestrictions[Model Access<br/>Restrictions]
+    end
+
+    subgraph Network["Network Security"]
+        TraefikProxy[Traefik Proxy<br/>Single Entry Point]
+        DockerNetworks[Docker Networks<br/>Isolated Services]
+        InternalOnly[Internal Services<br/>Not Exposed]
+        TLS[TLS/HTTPS<br/>Encrypted Transport]
+    end
+
+    subgraph Data["Data Protection"]
+        OnPremise[Data Stays<br/>On-Premise]
+        EncryptedStorage[Encrypted<br/>Volumes]
+        DatabaseAccess[Database Access<br/>Restricted]
+        AuditLogs[Audit Logging<br/>All API Calls]
+    end
+
+    subgraph Compliance["Compliance"]
+        HIPAA[HIPAA<br/>Healthcare Data]
+        GDPR[GDPR<br/>EU Data Protection]
+        FERPA[FERPA<br/>Educational Records]
+    end
+
+    SecretFiles --> SOPS
+    AgeKeys --> SOPS
+    SOPS --> EncryptedSecrets
+    EncryptedSecrets -->|Decrypt at Runtime| Access
+    
+    SSO --> TraefikProxy
+    APIKeys --> RateLimiting
+    RateLimiting --> ModelRestrictions
+    
+    TraefikProxy --> TLS
+    TraefikProxy --> DockerNetworks
+    DockerNetworks --> InternalOnly
+    
+    InternalOnly --> OnPremise
+    OnPremise --> EncryptedStorage
+    OnPremise --> DatabaseAccess
+    OnPremise --> AuditLogs
+    
+    OnPremise --> HIPAA
+    OnPremise --> GDPR
+    OnPremise --> FERPA
+
+    style Secrets fill:#ffebee,stroke:#c62828,stroke-width:2px
+    style Access fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style Network fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    style Data fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    style Compliance fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+

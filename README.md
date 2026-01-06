@@ -38,6 +38,39 @@ But we hope this gives you a good starting point.
 
 See the [QUICKSTART.md](./docs/QUICKSTART.md) for an in-depth quick start guide.
 
+## Documentation
+
+### For Different Audiences
+
+- **[Public Understanding](docs/PUBLIC_UNDERSTANDING.md)** - Accessible explanation for researchers, students, and general audiences
+- **[Executive Summary](docs/EXECUTIVE_SUMMARY.md)** - Strategic overview for faculty and IT leadership
+- **[Researcher Guide](docs/RESEARCHER_GUIDE.md)** - Practical guide for researchers and PhD students
+- **[IT Admin Guide](docs/IT_ADMIN_GUIDE.md)** - Technical guide for IT support staff
+
+### Quick References
+
+- **[Quick Start Guide](docs/QUICKSTART.md)** - Step-by-step setup instructions
+- **[Quick Reference](docs/QUICK_REFERENCE.md)** - Common commands and configurations
+- **[Glossary](docs/GLOSSARY.md)** - Definitions of technical terms
+
+### Visual Documentation
+
+- **[Architecture Diagrams](docs/diagrams/)** - Mermaid diagrams and AI visualization prompts
+  - [Architecture Overview](docs/diagrams/architecture-overview.mmd)
+  - [Deployment Flow](docs/diagrams/deployment-flow.mmd)
+  - [Data Flow](docs/diagrams/data-flow.mmd)
+  - [Model Routing](docs/diagrams/model-routing.mmd)
+  - [RAG Workflow](docs/diagrams/rag-workflow.mmd)
+  - [Security Architecture](docs/diagrams/security-architecture.mmd)
+  - [Visualization Index](docs/diagrams/visualization-index.md)
+
+### Additional Resources
+
+- **[Academic Paper](docs/paper.md)** - Detailed technical and scientific background
+- **[Architecture Details](docs/DIAGRAM.md)** - Extended architecture documentation
+- **[CILogon Integration](docs/cilogon-integration.md)** - SSO setup for educational institutions
+- **[Advanced Kubernetes Setup](docs/setup-advanced-k3s-fluxcd.md)** - Production deployment guide
+
 ### Prerequisites
 
 You have a working installation of pixi available.

@@ -1,0 +1,50 @@
+flowchart TD
+    Start([Start Deployment]) --> Clone[Clone Repository]
+    Clone --> Init[Initialize Template<br/>pixi run tpl-init-cruft]
+    Init --> Config[Generate .env File<br/>./generate-env.sh]
+    Config --> Secrets[Configure Secrets<br/>API Keys, Passwords]
+    Secrets --> Validate{Validate<br/>Configuration}
+    
+    Validate -->|Invalid| Config
+    Validate -->|Valid| StartServices[Start Docker Services]
+    
+    StartServices --> StartProxy[Start Traefik Proxy]
+    StartProxy --> StartDBs[Start PostgreSQL Databases]
+    StartDBs --> WaitDBs{Wait for<br/>DB Health}
+    
+    WaitDBs -->|Not Ready| WaitDBs
+    WaitDBs -->|Ready| StartRouter[Start LiteLLM Router]
+    
+    StartRouter --> WaitRouter{Wait for<br/>Router Health}
+    WaitRouter -->|Not Ready| WaitRouter
+    WaitRouter -->|Ready| StartChatUI[Start OpenWebUI]
+    
+    StartChatUI --> StartOptional{Start Optional<br/>Services?}
+    
+    StartOptional -->|Yes| StartOllama[Start Ollama<br/>CPU/GPU]
+    StartOptional -->|Yes| StartDocling[Start Docling<br/>CPU/GPU]
+    StartOptional -->|Yes| StartQdrant[Start Qdrant]
+    StartOptional -->|No| Verify
+    
+    StartOllama --> Verify
+    StartDocling --> Verify
+    StartQdrant --> Verify
+    
+    Verify[Verify Services<br/>docker compose ps]
+    Verify --> CheckHealth{All Services<br/>Healthy?}
+    
+    CheckHealth -->|No| Troubleshoot[Troubleshoot<br/>Check Logs]
+    Troubleshoot --> Verify
+    CheckHealth -->|Yes| ConfigureRouter[Configure LiteLLM<br/>Register Models]
+    
+    ConfigureRouter --> CreateAPIKey[Create API Keys<br/>in LiteLLM UI]
+    CreateAPIKey --> ConfigureChatUI[Configure OpenWebUI<br/>Connect to Router]
+    ConfigureChatUI --> PullModels[Pull Models<br/>docker exec ollama pull]
+    PullModels --> Complete([Deployment Complete])
+    
+    style Start fill:#c8e6c9
+    style Complete fill:#c8e6c9
+    style Validate fill:#fff9c4
+    style CheckHealth fill:#fff9c4
+    style Troubleshoot fill:#ffcdd2
+

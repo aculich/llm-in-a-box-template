@@ -1,0 +1,59 @@
+flowchart TB
+    subgraph Input["Document Input"]
+        UserUploads[User Uploads<br/>PDF/Word/Text]
+    end
+
+    subgraph Extraction["Document Extraction"]
+        Docling[Docling Service<br/>Extract Structure]
+        ExtractText[Extract Text<br/>& Metadata]
+        ParseTables[Parse Tables<br/>& Figures]
+    end
+
+    subgraph Processing["Processing"]
+        Chunking[Text Chunking<br/>Split into Segments]
+        Embedding[Generate Embeddings<br/>via LLM]
+    end
+
+    subgraph Storage["Vector Storage"]
+        Qdrant[Qdrant<br/>Vector Database]
+        StoreVectors[Store Embeddings<br/>with Metadata]
+    end
+
+    subgraph Query["Query Processing"]
+        UserQuery[User Asks Question]
+        QueryEmbedding[Generate Query<br/>Embedding]
+        SimilaritySearch[Semantic Search<br/>Find Relevant Chunks]
+        RetrieveContext[Retrieve Top-K<br/>Context Documents]
+    end
+
+    subgraph Generation["Response Generation"]
+        AugmentPrompt[Augment Prompt<br/>with Context]
+        LLMGeneration[LLM Generates<br/>Response]
+        CiteSources[Cite Source<br/>Documents]
+        ReturnAnswer[Return Answer<br/>to User]
+    end
+
+    UserUploads --> Docling
+    Docling --> ExtractText
+    Docling --> ParseTables
+    ExtractText --> Chunking
+    ParseTables --> Chunking
+    
+    Chunking --> Embedding
+    Embedding --> Qdrant
+    Qdrant --> StoreVectors
+
+    UserQuery --> QueryEmbedding
+    QueryEmbedding --> Qdrant
+    Qdrant --> SimilaritySearch
+    SimilaritySearch --> RetrieveContext
+    
+    RetrieveContext --> AugmentPrompt
+    AugmentPrompt --> LLMGeneration
+    LLMGeneration --> CiteSources
+    CiteSources --> ReturnAnswer
+
+    style Docling fill:#e0f2f1,stroke:#00695c,stroke-width:3px
+    style Qdrant fill:#fff9c4,stroke:#f57f17,stroke-width:3px
+    style LLMGeneration fill:#fff3e0,stroke:#e65100,stroke-width:2px
+

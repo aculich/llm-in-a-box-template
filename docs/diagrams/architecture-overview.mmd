@@ -1,0 +1,56 @@
+flowchart TB
+    subgraph External["External Access"]
+        User[User/Researcher]
+        API_Client[API Client]
+    end
+
+    subgraph ProxyLayer["Proxy Layer"]
+        Traefik[Traefik<br/>Reverse Proxy<br/>Port 80/443]
+    end
+
+    subgraph CoreServices["Core Services"]
+        OpenWebUI[OpenWebUI<br/>Chat Interface<br/>Port 8080]
+        LiteLLM[LiteLLM<br/>Model Router<br/>Port 4000]
+    end
+
+    subgraph ModelServices["Model Services"]
+        Ollama[Ollama<br/>Local Models<br/>Port 11434]
+        CommercialAPIs[Commercial APIs<br/>OpenAI/Anthropic/Google]
+    end
+
+    subgraph DataServices["Data Services"]
+        Docling[Docling<br/>Document Extraction<br/>Port 5001]
+        Qdrant[Qdrant<br/>Vector Database<br/>Port 6333]
+    end
+
+    subgraph Storage["Storage Layer"]
+        RouterDB[(PostgreSQL<br/>LiteLLM State)]
+        ChatUIDB[(PostgreSQL<br/>OpenWebUI State)]
+        ModelStorage[Model Storage<br/>Volumes]
+    end
+
+    User -->|HTTP/HTTPS| Traefik
+    API_Client -->|API Requests| Traefik
+    Traefik -->|Routes| OpenWebUI
+    Traefik -->|Routes| LiteLLM
+    
+    OpenWebUI -->|API Calls| LiteLLM
+    OpenWebUI -->|State| ChatUIDB
+    OpenWebUI -->|Documents| Docling
+    OpenWebUI -->|Vectors| Qdrant
+    
+    LiteLLM -->|Model Requests| Ollama
+    LiteLLM -->|API Calls| CommercialAPIs
+    LiteLLM -->|State| RouterDB
+    
+    Docling -->|Processed Docs| Qdrant
+    Ollama -->|Model Files| ModelStorage
+
+    style Traefik fill:#e3f2fd,stroke:#1976d2,stroke-width:3px
+    style OpenWebUI fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    style LiteLLM fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    style Ollama fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    style CommercialAPIs fill:#fce4ec,stroke:#c2185b,stroke-width:2px
+    style Docling fill:#e0f2f1,stroke:#00695c,stroke-width:2px
+    style Qdrant fill:#fff9c4,stroke:#f57f17,stroke-width:2px
+

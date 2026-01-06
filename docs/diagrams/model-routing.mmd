@@ -1,0 +1,52 @@
+flowchart LR
+    subgraph Request["Incoming Request"]
+        APIRequest[API Request<br/>Model: gpt-4o<br/>API Key: xyz]
+    end
+
+    subgraph Router["LiteLLM Router"]
+        AuthCheck{Validate<br/>API Key}
+        BudgetCheck{Check<br/>Budget}
+        ModelLookup[Model<br/>Lookup]
+        RouteDecision{Route<br/>Decision}
+    end
+
+    subgraph Commercial["Commercial Models"]
+        OpenAI[OpenAI API<br/>GPT-4, GPT-4o]
+        Anthropic[Anthropic API<br/>Claude Sonnet]
+        Google[Google API<br/>Gemini, Vertex AI]
+    end
+
+    subgraph Local["Local Models"]
+        Ollama[Ollama Server<br/>Llama, Gemma, etc.]
+    end
+
+    subgraph Response["Response"]
+        FormatResponse[Format Response<br/>OpenAI-compatible]
+        LogUsage[Log Usage<br/>& Spend]
+    end
+
+    APIRequest --> AuthCheck
+    AuthCheck -->|Invalid| Reject[Reject Request]
+    AuthCheck -->|Valid| BudgetCheck
+    BudgetCheck -->|Exceeded| Reject
+    BudgetCheck -->|OK| ModelLookup
+    
+    ModelLookup --> RouteDecision
+    RouteDecision -->|Commercial| OpenAI
+    RouteDecision -->|Commercial| Anthropic
+    RouteDecision -->|Commercial| Google
+    RouteDecision -->|Local| Ollama
+    
+    OpenAI --> FormatResponse
+    Anthropic --> FormatResponse
+    Google --> FormatResponse
+    Ollama --> FormatResponse
+    
+    FormatResponse --> LogUsage
+    LogUsage --> ReturnResponse[Return to Client]
+
+    style Router fill:#fff3e0,stroke:#e65100,stroke-width:3px
+    style Commercial fill:#fce4ec,stroke:#c2185b,stroke-width:2px
+    style Local fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    style Reject fill:#ffcdd2,stroke:#c62828,stroke-width:2px
+

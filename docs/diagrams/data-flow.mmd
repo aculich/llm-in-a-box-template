@@ -1,0 +1,49 @@
+sequenceDiagram
+    participant User as User/Researcher
+    participant Traefik as Traefik Proxy
+    participant ChatUI as OpenWebUI
+    participant Router as LiteLLM Router
+    participant Model as Model<br/>(Ollama/API)
+    participant Docling as Docling
+    participant Qdrant as Qdrant
+    participant DB as PostgreSQL
+
+    Note over User,DB: Chat Interface Flow
+    User->>Traefik: HTTP Request (chat.domain)
+    Traefik->>ChatUI: Route to OpenWebUI
+    ChatUI->>DB: Load User State
+    DB-->>ChatUI: User Data
+    
+    User->>ChatUI: Send Message
+    ChatUI->>Router: API Request (with API Key)
+    Router->>DB: Check API Key & Budget
+    DB-->>Router: Authorization OK
+    
+    Router->>Model: Forward Request
+    Model-->>Router: Model Response
+    Router->>DB: Log Usage/Spend
+    Router-->>ChatUI: Response
+    ChatUI->>DB: Save Conversation
+    ChatUI-->>User: Display Response
+
+    Note over User,DB: Document Processing Flow (RAG)
+    User->>ChatUI: Upload Document
+    ChatUI->>Docling: Extract & Process
+    Docling-->>ChatUI: Structured Content
+    ChatUI->>Router: Generate Embeddings
+    Router->>Model: Embedding Request
+    Model-->>Router: Embeddings
+    Router-->>ChatUI: Embeddings
+    ChatUI->>Qdrant: Store Vectors
+    Qdrant-->>ChatUI: Stored
+
+    Note over User,DB: RAG Query Flow
+    User->>ChatUI: Ask Question
+    ChatUI->>Qdrant: Semantic Search
+    Qdrant-->>ChatUI: Relevant Context
+    ChatUI->>Router: Query with Context
+    Router->>Model: Augmented Request
+    Model-->>Router: Response
+    Router-->>ChatUI: Response
+    ChatUI-->>User: Answer with Sources
+
